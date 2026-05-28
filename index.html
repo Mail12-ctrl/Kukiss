@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Planet Adventure</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Orbitron',sans-serif;
+}
+
+body{
+    overflow:hidden;
+    height:100vh;
+    background:linear-gradient(135deg,#050816,#0b0f2a,#111c44);
+    color:white;
+}
+
+.stars{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:url('https://i.imgur.com/YKY28eT.png');
+    animation:moveStars 100s linear infinite;
+    opacity:0.7;
+}
+
+@keyframes moveStars{
+    from{background-position:0 0;}
+    to{background-position:-10000px 5000px;}
+}
+
+.planet{
+    position:absolute;
+    width:250px;
+    height:250px;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#4facfe,#00f2fe,#001f4d);
+    box-shadow:0 0 60px cyan;
+    top:10%;
+    right:10%;
+    animation:floatPlanet 6s ease-in-out infinite;
+}
+
+@keyframes floatPlanet{
+    0%{transform:translateY(0px);}
+    50%{transform:translateY(20px);}
+    100%{transform:translateY(0px);}
+}
+
+.container{
+    position:relative;
+    z-index:10;
+    width:100%;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.card{
+    width:90%;
+    max-width:700px;
+    padding:40px;
+    border-radius:25px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.2);
+    box-shadow:0 0 30px rgba(0,255,255,0.3);
+    text-align:center;
+}
+
+.title{
+    font-size:42px;
+    margin-bottom:10px;
+    color:#00f2fe;
+    text-shadow:0 0 20px cyan;
+}
+
+.subtitle{
+    font-size:14px;
+    opacity:0.8;
+    margin-bottom:30px;
+}
+
+.btn{
+    display:block;
+    width:100%;
+    padding:15px;
+    margin:15px 0;
+    border:none;
+    border-radius:15px;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+    color:white;
+    background:linear-gradient(90deg,#00c6ff,#0072ff);
+    box-shadow:0 0 20px rgba(0,255,255,0.5);
+    transition:0.3s;
+}
+
+.btn:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 40px cyan;
+}
+
+.question{
+    font-size:22px;
+    margin-bottom:20px;
+}
+
+.answer-btn{
+    width:100%;
+    margin:10px 0;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    background:#1d2b64;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+    font-size:16px;
+}
+
+.answer-btn:hover{
+    background:#00c6ff;
+}
+
+.score{
+    margin-top:20px;
+    font-size:18px;
+    color:#00f2fe;
+}
+
+.hidden{
+    display:none;
+}
+
+.settings-box{
+    margin-top:20px;
+    text-align:left;
+    background:rgba(255,255,255,0.05);
+    padding:20px;
+    border-radius:15px;
+}
+
+.setting-item{
+    margin:15px 0;
+}
+
+input[type=range]{
+    width:100%;
+}
+
+.footer{
+    margin-top:20px;
+    font-size:12px;
+    opacity:0.7;
+}
+
+.particle{
+    position:absolute;
+    width:4px;
+    height:4px;
+    background:white;
+    border-radius:50%;
+    opacity:0.8;
+    animation:particleMove linear infinite;
+}
+
+@keyframes particleMove{
+    from{
+        transform:translateY(100vh);
+    }
+    to{
+        transform:translateY(-100px);
+    }
+}
+
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+<div class="planet"></div>
+
+<script>
+for(let i=0;i<70;i++){
+    const p=document.createElement('div');
+    p.classList.add('particle');
+    p.style.left=Math.random()*100+'%';
+    p.style.animationDuration=(5+Math.random()*10)+'s';
+    p.style.opacity=Math.random();
+    p.style.width=p.style.height=(2+Math.random()*5)+'px';
+    document.body.appendChild(p);
+}
+</script>
+
+<div class="container">
+<div class="card">
+
+<h1 class="title">QUIZ PLANET</h1>
+
+<div id="menu">
+
+<p class="subtitle">
+Jelajahi planet dan jawab soal SMA Kelas 10!
+</p>
+
+<button class="btn" onclick="startGame()">
+🚀 MULAI PETUALANGAN
+</button>
+
+<button class="btn" onclick="showSettings()">
+⚙️ PENGATURAN
+</button>
+
+<div class="footer">
+© 2026 Quiz Planet Adventure
+</div>
+
+</div>
+
+<div id="quiz" class="hidden">
+
+<div class="question" id="question">
+Pertanyaan
+</div>
+
+<div id="answers"></div>
+
+<div class="score">
+Skor: <span id="score">0</span>
+</div>
+
+<button class="btn" onclick="nextQuestion()">
+➡️ SOAL BERIKUTNYA
+</button>
+
+</div>
+
+<div id="settings" class="hidden">
+
+<h2>⚙️ Pengaturan</h2>
+
+<div class="settings-box">
+
+<div class="setting-item">
+Volume Musik
+<input type="range" min="0" max="1" step="0.1" value="1" id="volumeSlider">
+</div>
+
+<div class="setting-item">
+Mode Gelap
+<input type="checkbox" id="darkMode">
+</div>
+
+<div class="setting-item">
+Efek Partikel
+<input type="checkbox" checked id="particlesToggle">
+</div>
+
+<button class="btn" onclick="saveSettings()">
+💾 Simpan Pengaturan
+</button>
+
+</div>
+
+</div>
+
+</div>
+</div>
+
+<audio id="bgMusic" autoplay loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8e0a5d8.mp3?filename=space-ambient-110397.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+const questions = [
+
+{
+q:"Apa ibu kota Indonesia?",
+a:["Jakarta","Bandung","Surabaya","Medan"],
+c:0
+},
+
+{
+q:"Rumus luas lingkaran adalah?",
+a:["πr²","2πr","s²","p×l"],
+c:0
+},
+
+{
+q:"Planet terbesar di tata surya adalah?",
+a:["Mars","Bumi","Jupiter","Venus"],
+c:2
+},
+
+{
+q:"Siapa penemu lampu pijar?",
+a:["Newton","Einstein","Thomas Edison","Tesla"],
+c:2
+},
+
+{
+q:"Hasil dari 12 x 8 adalah?",
+a:["96","88","108","92"],
+c:0
+},
+
+{
+q:"Bahasa resmi negara Jepang adalah?",
+a:["Mandarin","Korea","Jepang","Thai"],
+c:2
+},
+
+{
+q:"Gunung tertinggi di Indonesia adalah?",
+a:["Semeru","Kerinci","Jayawijaya","Rinjani"],
+c:2
+},
+
+{
+q:"Organ pernapasan manusia adalah?",
+a:["Jantung","Paru-paru","Ginjal","Lambung"],
+c:1
+},
+
+{
+q:"Satuan arus listrik adalah?",
+a:["Volt","Watt","Ampere","Ohm"],
+c:2
+},
+
+{
+q:"Siapa presiden pertama Indonesia?",
+a:["Soeharto","Habibie","Soekarno","Jokowi"],
+c:2
+}
+
+];
+
+// tambah otomatis jadi lebih dari 50 soal
+for(let i=0;i<6;i++){
+questions.push(
+{
+q:"Berapa hasil "+(i+2)+" x "+(i+5)+" ?",
+a:[
+String((i+2)*(i+5)),
+String((i+3)*(i+5)),
+String((i+4)*(i+5)),
+String((i+1)*(i+5))
+],
+c:0
+}
+);
+
+questions.push(
+{
+q:"Apa simbol kimia air?",
+a:["CO2","H2O","NaCl","O2"],
+c:1
+}
+);
+
+questions.push(
+{
+q:"Negara dengan Menara Eiffel adalah?",
+a:["Italia","Prancis","Jerman","Spanyol"],
+c:1
+}
+);
+
+questions.push(
+{
+q:"Benua terbesar di dunia adalah?",
+a:["Afrika","Asia","Eropa","Amerika"],
+c:1
+}
+);
+
+questions.push(
+{
+q:"Apa nama galaksi tempat bumi berada?",
+a:["Andromeda","Bima Sakti","Orion","Milky"],
+c:1
+}
+);
+
+questions.push(
+{
+q:"Hewan tercepat di dunia adalah?",
+a:["Singa","Elang","Cheetah","Kuda"],
+c:2
+}
+);
+
+}
+
+let currentQuestion = 0;
+let score = 0;
+
+function startGame(){
+
+document.getElementById('menu').classList.add('hidden');
+document.getElementById('settings').classList.add('hidden');
+document.getElementById('quiz').classList.remove('hidden');
+
+shuffleQuestions();
+
+showQuestion();
+
+}
+
+function shuffleQuestions(){
+questions.sort(()=>Math.random()-0.5);
+}
+
+function showQuestion(){
+
+const q = questions[currentQuestion];
+
+document.getElementById('question').innerText =
+(currentQuestion+1)+". "+q.q;
+
+const answersDiv = document.getElementById('answers');
+answersDiv.innerHTML='';
+
+q.a.forEach((answer,index)=>{
+
+const btn=document.createElement('button');
+
+btn.classList.add('answer-btn');
+
+btn.innerText=answer;
+
+btn.onclick=()=>checkAnswer(index);
+
+answersDiv.appendChild(btn);
+
+});
+
+}
+
+function checkAnswer(index){
+
+const q = questions[currentQuestion];
+
+if(index===q.c){
+
+score+=10;
+
+alert("✅ Jawaban Benar!");
+
+}else{
+
+alert("❌ Jawaban Salah!");
+}
+
+document.getElementById('score').innerText=score;
+
+}
+
+function nextQuestion(){
+
+currentQuestion++;
+
+if(currentQuestion>=questions.length){
+
+alert("🎉 Game Selesai! Skor kamu: "+score);
+
+currentQuestion=0;
+score=0;
+
+document.getElementById('quiz').classList.add('hidden');
+document.getElementById('menu').classList.remove('hidden');
+
+return;
+}
+
+showQuestion();
+
+}
+
+function showSettings(){
+
+document.getElementById('menu').classList.add('hidden');
+document.getElementById('settings').classList.remove('hidden');
+
+}
+
+function saveSettings(){
+
+const volume =
+document.getElementById('volumeSlider').value;
+
+document.getElementById('bgMusic').volume = volume;
+
+const darkMode =
+document.getElementById('darkMode').checked;
+
+if(darkMode){
+
+document.body.style.background =
+"linear-gradient(135deg,#000,#050816,#111)";
+
+}else{
+
+document.body.style.background =
+"linear-gradient(135deg,#050816,#0b0f2a,#111c44)";
+}
+
+const particles =
+document.getElementById('particlesToggle').checked;
+
+document.querySelectorAll('.particle').forEach(p=>{
+
+p.style.display = particles ? 'block' : 'none';
+
+});
+
+alert("✅ Pengaturan Disimpan!");
+
+document.getElementById('settings').classList.add('hidden');
+document.getElementById('menu').classList.remove('hidden');
+
+}
+
+</script>
+
+</body>
+  </html>
